@@ -8,5 +8,5 @@ qui étend UIN-Campus.
 | Membre | Compte GitHub | Partie du projet |
 |---|---|---|
 | Amadou Moussa Amina | aminaa006 |  A : domaine et critères  |
-| Konaté Yassine | à compléter | B : cœur métier |
-| Idrissa Bako Nana Farida | à compléter |  C : fichiers, interface, qualité |
+| Konaté Yassine | yassinekonate11-sketch | B : cœur métier |
+| Idrissa Bako Nana Farida | mufasa2030 |  C : fichiers, interface, qualité |
