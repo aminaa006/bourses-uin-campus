@@ -7,6 +7,6 @@ qui étend UIN-Campus.
 
 | Membre | Compte GitHub | Partie du projet |
 |---|---|---|
-| Amina | aminaa006 | à définir |
-| Membre 2 | à compléter | à définir |
-| Membre 3 | à compléter | à définir |
+| Amadou Moussa Amina | aminaa006 | à définir |
+| Konaté Yassine | à compléter | à définir |
+| Idrissa Bako Nana Farida | à compléter | à définir |
