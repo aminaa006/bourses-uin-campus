@@ -1,4 +1,4 @@
-#include "versement.hpp"
+#include "uincampus/bourses/versement.hpp"
 
 #include <ostream>
 #include <stdexcept>
@@ -6,11 +6,11 @@
 
 namespace uin::bourses {
 
-Versement::Versement(std::string id_etudiant, Montant montant, std::string date)
-    : id_etudiant_(std::move(id_etudiant)),
+Versement::Versement(std::string idEtudiant, Montant montant, std::string date)
+    : idEtudiant_(std::move(idEtudiant)),
       montant_(montant),
       date_(std::move(date)) {
-    if (id_etudiant_.empty()) {
+    if (idEtudiant_.empty()) {
         throw std::invalid_argument("L'identifiant de l'etudiant ne peut pas etre vide.");
     }
     if (date_.empty()) {
@@ -21,12 +21,12 @@ Versement::Versement(std::string id_etudiant, Montant montant, std::string date)
     }
 }
 
-void Versement::marquer_effectue() {
+void Versement::marquerEffectue() {
     effectue_ = true;
 }
 
 std::ostream& operator<<(std::ostream& flux, const Versement& v) {
-    flux << "Versement[etudiant=" << v.id_etudiant_
+    flux << "Versement[etudiant=" << v.idEtudiant_
          << ", montant=" << v.montant_
          << ", date=" << v.date_
          << ", statut=" << (v.effectue_ ? "effectue" : "en_attente") << "]";
