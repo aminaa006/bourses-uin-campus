@@ -4,22 +4,21 @@
 
 namespace uin::bourses {
 
-
 Programme::Programme(std::string code, std::string nom, Montant montantUnitaire,
                      Montant budgetTotal, std::string anneeAcademique)
     : code_{std::move(code)}, nom_{std::move(nom)},
       anneeAcademique_{std::move(anneeAcademique)},
       montantUnitaire_{montantUnitaire}, budgetTotal_{budgetTotal} {
     if (code_.empty() || nom_.empty() || anneeAcademique_.empty())
-        throw ErreurBourses("Programme : code, nom et annee obligatoires");
+        throw ErreurBourses("Programme : code, nom et année obligatoires");
     if (montantUnitaire_.valeur() <= 0)
-        throw ErreurBourses("Programme : montant unitaire > 0");
+        throw ErreurBourses("Programme : le montant unitaire doit être > 0");
     if (budgetTotal_ < montantUnitaire_)
-        throw ErreurBourses("Programme : budget total >= montant unitaire");
+        throw ErreurBourses("Programme : le budget total doit être >= au montant unitaire");
 }
 
 void Programme::ajouterCritere(std::shared_ptr<Critere> critere) {
-    if (!critere) throw ErreurBourses("Programme : critere nul interdit");
+    if (!critere) throw ErreurBourses("Programme : critère nul interdit");
     criteres_.push_back(std::move(critere));
 }
 
@@ -33,10 +32,8 @@ Demande::Demande(std::string id, Dossier dossier, std::string codeProgramme,
 }
 
 void Demande::changerStatut(StatutDemande nouveau) {
-    if (statut_ == StatutDemande::Acceptee || statut_ == StatutDemande::Refusee) {
-        if (nouveau != statut_)
-            throw ErreurBourses("Demande : statut final non modifiable");
-        return;
+    if (statut_ != StatutDemande::EnAttente && nouveau != statut_) {
+        throw ErreurBourses("Demande : statut déjà figé, changement refusé");
     }
     statut_ = nouveau;
 }
@@ -48,7 +45,7 @@ ResultatEvaluation::ResultatEvaluation(std::string idDemande, bool eligible, int
     if (idDemande_.empty())
         throw ErreurBourses("ResultatEvaluation : idDemande vide");
     if (!eligible_ && criteresNonSatisfaits_.empty())
-        throw ErreurBourses("ResultatEvaluation : criteres non satisfaits requis");
+        throw ErreurBourses("ResultatEvaluation : critères non satisfaits requis en cas de refus");
 }
 
 std::optional<std::string> ResultatEvaluation::motif() const {
@@ -64,20 +61,20 @@ std::optional<std::string> ResultatEvaluation::motif() const {
 Echeance::Echeance(std::string idDemande, int mois, Montant montantPrevu)
     : idDemande_{std::move(idDemande)}, mois_{mois}, montantPrevu_{montantPrevu} {
     if (idDemande_.empty() || mois_ < 1 || montantPrevu_.valeur() <= 0)
-        throw ErreurBourses("Echeance : parametres invalides");
+        throw ErreurBourses("Echeance : paramètres invalides");
 }
 
 void GestionnaireBourses::ajouterProgramme(Programme programme) {
     for (const auto& p : programmes_)
         if (p.code() == programme.code())
-            throw ErreurBourses("Code programme deja existant : " + programme.code());
+            throw ErreurBourses("Code programme déjà existant : " + programme.code());
     programmes_.push_back(std::move(programme));
 }
 
 void GestionnaireBourses::ajouterDemande(Demande demande) {
     for (const auto& d : demandes_)
         if (d.id() == demande.id())
-            throw ErreurBourses("Id demande deja existant : " + demande.id());
+            throw ErreurBourses("Id demande déjà existant : " + demande.id());
     if (!trouverProgramme(demande.codeProgramme()).has_value())
         throw ErreurBourses("Programme inconnu : " + demande.codeProgramme());
     demandes_.push_back(std::move(demande));
@@ -117,7 +114,7 @@ ResultatEvaluation GestionnaireBourses::evaluerDemande(const std::string& idDema
         }
     }
 
-    if (criteres.empty()) nonSatisfaits.push_back("aucun critere defini");
+    if (criteres.empty()) nonSatisfaits.push_back("aucun critère défini");
     const bool eligible = !criteres.empty()
         && (score == static_cast<int>(criteres.size()));
 
@@ -127,7 +124,6 @@ ResultatEvaluation GestionnaireBourses::evaluerDemande(const std::string& idDema
     evaluations_.push_back(res);
     return res;
 }
-
 
 std::vector<std::string> GestionnaireBourses::classerDemandes(
     const std::string& codeProgramme) const {
@@ -141,22 +137,29 @@ std::vector<std::string> GestionnaireBourses::classerDemandes(
     std::vector<Candidat> candidats;
     for (const auto& d : demandes_) {
         if (d.codeProgramme() != codeProgramme) continue;
+
+        // Point 11 : on garde la DERNIÈRE évaluation de la demande, puis on vérifie si elle est éligible.
         const ResultatEvaluation* derniere = nullptr;
         for (const auto& e : evaluations_) {
-            if (e.idDemande() == d.id() && e.eligible()) derniere = &e;
+            if (e.idDemande() == d.id()) derniere = &e;
         }
-        if (derniere != nullptr) {
+        if (derniere != nullptr && derniere->eligible()) {
             candidats.push_back(Candidat{d.id(), derniere->score(),
                                          d.dossier().revenuFamilial,
                                          d.dossier().matricule});
         }
     }
 
+    // Point 8 : à score égal (tous les critères validés), on départage par revenu familial
+    // croissant car l'aide sociale priorise les étudiants les plus modestes.
+    // Pour une bourse d'excellence pure, on pourrait départager par moyenne décroissante.
+    // Point 7 : dernier départage sur idDemande car le matricule identifie l'étudiant, pas la demande.
     std::sort(candidats.begin(), candidats.end(),
               [](const Candidat& a, const Candidat& b) {
                   if (a.score != b.score) return a.score > b.score;
                   if (!(a.revenu == b.revenu)) return a.revenu < b.revenu;
-                  return a.matricule < b.matricule;
+                  if (a.matricule != b.matricule) return a.matricule < b.matricule;
+                  return a.idDemande < b.idDemande;
               });
 
     std::vector<std::string> ids;
@@ -181,12 +184,14 @@ std::vector<std::string> GestionnaireBourses::selectionnerDemandes(
     for (const auto& idDemande : classement) {
         auto deja = std::find(demandesRetenues_.begin(), demandesRetenues_.end(), idDemande);
         if (deja != demandesRetenues_.end()) continue;
-        if (resteBudget < prog.montantUnitaire()) break;
-        resteBudget = resteBudget - prog.montantUnitaire();
 
+        // Point 12 : vérifier que la demande existe AVANT de réduire le budget.
         auto demIt = std::find_if(demandes_.begin(), demandes_.end(),
                                   [&idDemande](const Demande& d) { return d.id() == idDemande; });
         if (demIt == demandes_.end()) continue;
+
+        if (resteBudget < prog.montantUnitaire()) break;
+        resteBudget = resteBudget - prog.montantUnitaire();
 
         demIt->changerStatut(StatutDemande::Acceptee);
         demandesRetenues_.push_back(idDemande);
@@ -198,14 +203,14 @@ std::vector<std::string> GestionnaireBourses::selectionnerDemandes(
 std::vector<Echeance> GestionnaireBourses::genererEcheancier(
     const std::string& idDemande, int nombreMensualites) {
     if (nombreMensualites < 1)
-        throw ErreurBourses("Echeancier : nombre de mensualites >= 1");
+        throw ErreurBourses("Echeancier : nombre de mensualités >= 1");
 
     auto demIt = std::find_if(demandes_.begin(), demandes_.end(),
                               [&idDemande](const Demande& d) { return d.id() == idDemande; });
     if (demIt == demandes_.end())
         throw ErreurBourses("Echeancier : demande inconnue : " + idDemande);
     if (demIt->statut() != StatutDemande::Acceptee)
-        throw ErreurBourses("Echeancier : la demande doit etre acceptee");
+        throw ErreurBourses("Echeancier : la demande doit être acceptée");
 
     auto progOpt = trouverProgramme(demIt->codeProgramme());
     if (!progOpt.has_value())
@@ -247,6 +252,5 @@ Montant GestionnaireBourses::budgetRestant(const std::string& codeProgramme) con
         static_cast<long long>(nbRetenues) * progOpt->montantUnitaire().valeur();
     return progOpt->budgetTotal() - Montant{utilise};
 }
-
 
 } // namespace uin::bourses

@@ -5,9 +5,12 @@
 #include <string>
 #include <vector>
 #include "uincampus/bourses/critere.hpp"
+#include "uincampus/bourses/demande.hpp"
 #include "uincampus/bourses/dossier.hpp"
+#include "uincampus/bourses/echeance.hpp"
 #include "uincampus/bourses/erreurs.hpp"
 #include "uincampus/bourses/montant.hpp"
+#include "uincampus/bourses/resultat_evaluation.hpp"
 #include "uincampus/bourses/statut.hpp"
 
 namespace uin::bourses {
@@ -32,59 +35,10 @@ private:
     std::string code_, nom_, anneeAcademique_;
     Montant montantUnitaire_, budgetTotal_;
     bool ouvert_{false};
+    // shared_ptr (et non unique_ptr) car Programme est copié dans vector/optional
+    // (ex. retour par valeur de trouverProgramme) : shared_ptr garde la copie légère
+    // sans new/delete et sans rendre Programme non copiable.
     std::vector<std::shared_ptr<Critere>> criteres_;
-};
-
-/// Demande de bourse (etudiant reference par matricule).
-/// Invariant : id, codeProgramme, date, matricule non vides ; statut final non modifiable.
-class Demande {
-public:
-    Demande(std::string id, Dossier dossier, std::string codeProgramme, std::string dateSoumission);
-    [[nodiscard]] const std::string& id() const noexcept { return id_; }
-    [[nodiscard]] const Dossier& dossier() const noexcept { return dossier_; }
-    [[nodiscard]] const std::string& codeProgramme() const noexcept { return codeProgramme_; }
-    [[nodiscard]] const std::string& dateSoumission() const noexcept { return dateSoumission_; }
-    [[nodiscard]] StatutDemande statut() const noexcept { return statut_; }
-    void changerStatut(StatutDemande nouveau);
-private:
-    std::string id_, codeProgramme_, dateSoumission_;
-    Dossier dossier_;
-    StatutDemande statut_{StatutDemande::EnAttente};
-};
-
-/// Resultat d'evaluation d'une demande.
-/// Invariant : si eligible == false, criteresNonSatisfaits n'est pas vide.
-class ResultatEvaluation {
-public:
-    ResultatEvaluation(std::string idDemande, bool eligible, int score,
-                       std::vector<std::string> criteresNonSatisfaits = {});
-    [[nodiscard]] const std::string& idDemande() const noexcept { return idDemande_; }
-    [[nodiscard]] bool eligible() const noexcept { return eligible_; }
-    [[nodiscard]] int score() const noexcept { return score_; }
-    [[nodiscard]] const std::vector<std::string>& criteresNonSatisfaits() const noexcept { return criteresNonSatisfaits_; }
-    [[nodiscard]] std::optional<std::string> motif() const;
-private:
-    std::string idDemande_;
-    bool eligible_;
-    int score_;
-    std::vector<std::string> criteresNonSatisfaits_;
-};
-
-/// Mensualite prevue dans l'echeancier d'une demande acceptee.
-/// Invariant : idDemande non vide ; mois >= 1 ; montantPrevu > 0.
-class Echeance {
-public:
-    Echeance(std::string idDemande, int mois, Montant montantPrevu);
-    [[nodiscard]] const std::string& idDemande() const noexcept { return idDemande_; }
-    [[nodiscard]] int mois() const noexcept { return mois_; }
-    [[nodiscard]] Montant montantPrevu() const noexcept { return montantPrevu_; }
-    [[nodiscard]] bool estPayee() const noexcept { return payee_; }
-    void marquerPayee() noexcept { payee_ = true; }
-private:
-    std::string idDemande_;
-    int mois_;
-    Montant montantPrevu_;
-    bool payee_{false};
 };
 
 /// Service central : evaluation, classement, budget, egalites, echeancier.
