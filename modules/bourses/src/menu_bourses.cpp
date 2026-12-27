@@ -1,7 +1,7 @@
-#include <istream>
 #include "uincampus/bourses/menu_bourses.hpp"
 
 #include <exception>
+#include <iostream>
 #include <limits>
 #include <ostream>
 #include <string>
@@ -15,7 +15,7 @@ void afficher_menu(std::ostream& sortie) {
            << "2. Deposer une demande\n"
            << "3. Evaluer\n"
            << "4. Classer et retenir\n"
-           << "5. Generer l'echeancier (attribution / versement)\n"
+           << "5. Generer l'echeancier\n"
            << "6. Afficher le rapport\n"
            << "7. Sauvegarder (CSV)\n"
            << "8. Charger (CSV)\n"
@@ -50,8 +50,8 @@ bool executer_action(std::ostream& sortie,
 } // namespace
 
 CodeSortieMenu executer_menu_bourses(std::istream& entree,
-                                     std::ostream& sortie,
-                                     const ActionsMenuBourses& actions) {
+                                      std::ostream& sortie,
+                                      const ActionsMenuBourses& actions) {
     while (true) {
         afficher_menu(sortie);
 
