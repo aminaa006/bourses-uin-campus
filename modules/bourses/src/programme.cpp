@@ -64,6 +64,10 @@ Echeance::Echeance(std::string idDemande, int mois, Montant montantPrevu)
         throw ErreurBourses("Echeance : paramètres invalides");
 }
 
+void GestionnaireBourses::ajouterEcheance(Echeance echeance) {
+    echeances_.push_back(std::move(echeance));
+}
+
 void GestionnaireBourses::ajouterProgramme(Programme programme) {
     for (const auto& p : programmes_)
         if (p.code() == programme.code())

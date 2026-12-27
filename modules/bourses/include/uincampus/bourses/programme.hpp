@@ -52,6 +52,7 @@ public:
     ResultatEvaluation evaluerDemande(const std::string& idDemande);
     [[nodiscard]] std::vector<std::string> classerDemandes(const std::string& codeProgramme) const;
     std::vector<std::string> selectionnerDemandes(const std::string& codeProgramme);
+    void ajouterEcheance(Echeance echeance);
     std::vector<Echeance> genererEcheancier(const std::string& idDemande, int nombreMensualites);
     [[nodiscard]] Montant budgetRestant(const std::string& codeProgramme) const;
     [[nodiscard]] const std::vector<Programme>& programmes() const noexcept { return programmes_; }
