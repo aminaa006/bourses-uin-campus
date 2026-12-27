@@ -14,3 +14,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/essais/essai_bourses.cpp")
     add_executable(essai_bourses essais/essai_bourses.cpp)
     target_link_libraries(essai_bourses PRIVATE uin_bourses)
 endif()
+
+target_sources(uin_bourses PRIVATE src/csv_bourses.cpp)
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/essais/essai_csv.cpp")
+    add_executable(essai_csv essais/essai_csv.cpp)
+    target_link_libraries(essai_csv PRIVATE uin_bourses)
+endif()
