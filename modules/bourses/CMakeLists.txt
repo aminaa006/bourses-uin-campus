@@ -1,5 +1,6 @@
 add_library(uin_bourses STATIC
     src/montant.cpp
+    src/programme.cpp
 )
 
 target_include_directories(uin_bourses PUBLIC
