@@ -92,7 +92,7 @@ void aller_retour_csv()
     fs::create_directories(dossier);
     const auto chemin = [&dossier](const char* nom) { return (dossier / nom).string(); };
 
-    const ProgrammeCsv p{"SOC", "Bourse sociale", 50000, 100000, 2026, true, "moyenne=12"};
+    const ProgrammeCsv p{"SOC", "Bourse sociale", 50000, 100000, "2026-2027", true, "moyenne=12"};
     const DemandeCsv d{"D1", "M1", "SOC", "2026-12-01", 12.5, 30, 80000, true, "Acceptee"};
     const EcheanceCsv e{"D1", "1", 50000, false};
 
