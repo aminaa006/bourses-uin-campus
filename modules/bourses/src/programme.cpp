@@ -1,4 +1,5 @@
 #include "uincampus/bourses/programme.hpp"
+#include "uincampus/bourses/criteres.hpp"
 #include <algorithm>
 #include <utility>
 
@@ -256,5 +257,17 @@ Montant GestionnaireBourses::budgetRestant(const std::string& codeProgramme) con
         static_cast<long long>(nbRetenues) * progOpt->montantUnitaire().valeur();
     return progOpt->budgetTotal() - Montant{utilise};
 }
+
+void GestionnaireBourses::ajouterDemandeRetenue(const std::string& idDemande) {
+    if (std::find(demandesRetenues_.begin(), demandesRetenues_.end(), idDemande) == demandesRetenues_.end()) {
+        demandesRetenues_.push_back(idDemande);
+    }
+}
+
+void GestionnaireBourses::restaurerRetenue(const std::string& idDemande) {
+    ajouterDemandeRetenue(idDemande);
+}
+
+
 
 } // namespace uin::bourses
