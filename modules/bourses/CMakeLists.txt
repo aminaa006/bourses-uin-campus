@@ -30,3 +30,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/essais/essai_csv.cpp")
     target_link_libraries(essai_csv PRIVATE uin_bourses)
 endif()
 target_sources(uin_bourses PRIVATE src/criteres.cpp)
+
+add_executable(verification tests/verification.cpp)
+target_link_libraries(verification PRIVATE uin_bourses)
