@@ -12,6 +12,7 @@
 #include "uincampus/bourses/montant.hpp"
 #include "uincampus/bourses/resultat_evaluation.hpp"
 #include "uincampus/bourses/statut.hpp"
+#include "uincampus/bourses/csv_bourses.hpp"
 
 namespace uin::bourses {
 
@@ -53,6 +54,8 @@ public:
     [[nodiscard]] std::vector<std::string> classerDemandes(const std::string& codeProgramme) const;
     std::vector<std::string> selectionnerDemandes(const std::string& codeProgramme);
     void ajouterEcheance(Echeance echeance);
+    void ajouterDemandeRetenue(const std::string& idDemande);
+    void restaurerRetenue(const std::string& idDemande);
     std::vector<Echeance> genererEcheancier(const std::string& idDemande, int nombreMensualites);
     [[nodiscard]] Montant budgetRestant(const std::string& codeProgramme) const;
     [[nodiscard]] const std::vector<Programme>& programmes() const noexcept { return programmes_; }
@@ -67,5 +70,13 @@ private:
     std::vector<std::string> demandesRetenues_;
     std::vector<Echeance> echeances_;
 };
+
+
+// --- Conversions GestionnaireBourses <-> CSV (options 7 et 8) ---
+
+
+
+
+
 
 } // namespace uin::bourses
