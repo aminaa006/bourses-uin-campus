@@ -62,6 +62,3 @@
 
 ## Limite restante
 - Le module n'utilise pas les classes du socle.
-
-## Aide reçue
-- **Amina** : aide d'un assistant (Claude, Anthropic) pour les explications du cours, les squelettes de code à compléter, la relecture et la vérification des Pull Requests, et la rédaction (conception, rapport). Voir l'annexe B du rapport.
