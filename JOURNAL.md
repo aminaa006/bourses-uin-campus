@@ -11,6 +11,9 @@
 ### Travail réalisé
 - **Amina** (11/12) : création du dépôt et du README.
 
+### Difficultés et solutions
+- **Amina** (11/12) : confusion entre son `uin-campus` du cours et le dépôt de l'équipe. Elle a créé un dépôt dédié `bourses-uin-campus`, puis y a copié le socle avec `rsync`, sans reprendre l'historique du cours.
+
 ## Semaine du 14 décembre
 
 ### Travail réalisé
@@ -20,6 +23,11 @@
 
 ### Difficultés et solutions
 - **Yassine** : mauvais dépôt distant et authentification GitHub refusée. Elle a corrigé `origin` et créé un jeton d'accès.
+- **Amina** (15/12) : le terminal restait bloqué à `>` après une commande `cat > fichier << 'EOF'`, parce que la ligne `EOF` avait une espace après. Elle a quitté avec Ctrl + C, puis a écrit les fichiers dans VS Code.
+- **Amina** (15/12) : erreurs de logique dans `Montant` (`>=` au lieu de `<` dans le constructeur, `&&` au lieu de `+`). Elle a compris que l'invariant « jamais négatif » refuse `< 0` et non `<= 0`, car 0 est un montant valide.
+- **Amina** (vers le 18/12) : à la relecture, `unknown target 'essai_bourses'`. Elle a repéré qu'il manquait `add_subdirectory(modules/bourses)` dans le CMake racine, et la ligne a été ajoutée.
+- **Amina** (19/12) : sa Pull Request A2 s'est retrouvée fermée sans être fusionnée. Elle l'a rouverte avec « Reopen pull request » après avoir vérifié que la branche n'était pas supprimée.
+- **Amina** (vers le 20/12) : dépôt Git local corrompu (fichiers internes vides, `bad object HEAD`) après un arrêt brutal de la machine virtuelle. Elle a gardé une sauvegarde, supprimé les fichiers vides sans succès, puis cloné une copie neuve depuis GitHub et vérifié par `diff` qu'aucun fichier n'était perdu.
 
 ## Semaine du 21 décembre
 
@@ -36,6 +44,8 @@
 - **Yassine** : erreurs de compilation après la suppression accidentelle de l'ouverture du `namespace` et un doublon de `ajouterEcheance`. Le code a été restauré et nettoyé.
 - **Yassine** : des cas limites manquaient aux essais (moyenne à 12.0, égalité à trois). Ils ont été ajoutés.
 - **Farida** : il fallait séparer les lignes brutes du CSV des objets métier, d'où les structures `ProgrammeCsv`, `DemandeCsv` et `EcheanceCsv`.
+- **Amina** (27/12) : plus de 30 erreurs de compilation après avoir collé le contenu de l'essai dans `critere.hpp`. Elle a lu seulement la première erreur, vérifié le fichier avec `head` et `sed`, puis recollé le bon contenu en ouvrant le fichier avec `code`.
+- **Amina** : conflit de noms possible entre sa classe `CritereMoyenne` et la classe de test de Yassine. Elle a demandé de la renommer en `CritereMoyenneTest`.
 
 ## Semaine du 28 décembre
 
@@ -52,3 +62,6 @@
 
 ## Limite restante
 - Le module n'utilise pas les classes du socle.
+
+## Aide reçue
+- **Amina** : aide d'un assistant (Claude, Anthropic) pour les explications du cours, les squelettes de code à compléter, la relecture et la vérification des Pull Requests, et la rédaction (conception, rapport). Voir l'annexe B du rapport.
