@@ -99,10 +99,11 @@ bool lire_programmes(const std::string& chemin, std::vector<ProgrammeCsv>& out, 
         p.code = c[0];
         p.nom = c[1];
         if (!parser_ll(c[2], p.montant_unitaire) || !parser_ll(c[3], p.budget_total) ||
-            !parser_int(c[4], p.annee) || !parser_bool(c[5], p.ouvert)) {
+            !parser_bool(c[5], p.ouvert)) {
             err = chemin + " ligne " + std::to_string(num_ligne) + " : type invalide";
             return false;
         }
+        p.annee = c[4];
         p.criteres = c[6];
         out.push_back(std::move(p));
     }

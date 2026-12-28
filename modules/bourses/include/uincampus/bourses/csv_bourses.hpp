@@ -32,7 +32,7 @@ struct ProgrammeCsv {
     std::string nom;
     long long montant_unitaire = 0;
     long long budget_total = 0;
-    int annee = 0;
+    std::string annee;
     bool ouvert = false;
     std::string criteres;
 };

@@ -15,7 +15,7 @@ int main() {
     const std::string p_ech = (dir / "echeances.csv").string();
 
     const std::vector<uin::bourses::ProgrammeCsv> progs = {
-        {"EXC", "Excellence", 50000, 1000000, 2026, true, "moyenne>=14"}
+        {"EXC", "Excellence", 50000, 1000000, "2026-2027", true, "moyenne>=14"}
     };
     const std::vector<uin::bourses::DemandeCsv> dems = {
         {"D1", "UIN2026001", "EXC", "2026-10-01", 15.5, 60, 120000, true, "Acceptee"}
