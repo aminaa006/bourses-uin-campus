@@ -1,0 +1,6 @@
+id;matricule;code_programme;date;moyenne;credits;revenu_familial;pieces_completes;statut
+D1;ETU001;SOC;2026-12-28;14;30;80000;1;Acceptée
+D2;ETU002;SOC;2026-12-28;14;30;80000;1;Acceptée
+D3;ETU003;SOC;2026-12-28;14;30;80000;1;En attente
+D4;ETU004;SOC;2026-12-28;9;30;80000;0;Refusée
+D5;ETU005;SOC;2026-12-28;12;30;90000;1;En attente
