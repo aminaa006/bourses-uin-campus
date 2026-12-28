@@ -33,3 +33,6 @@ target_sources(uin_bourses PRIVATE src/criteres.cpp)
 
 add_executable(verification tests/verification.cpp)
 target_link_libraries(verification PRIVATE uin_bourses)
+
+add_executable(uin-bourses app/main.cpp)
+target_link_libraries(uin-bourses PRIVATE uin_bourses)
