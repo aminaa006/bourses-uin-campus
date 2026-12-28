@@ -1,6 +1,8 @@
 #pragma once
 
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "uincampus/bourses/critere.hpp"
 #include "uincampus/bourses/montant.hpp"
@@ -16,6 +18,7 @@ class CritereMoyenne : public Critere {
 
     [[nodiscard]] bool estSatisfait(const Dossier& dossier) const override;
     [[nodiscard]] std::string description() const override;
+    [[nodiscard]] std::string versTexte() const override;
 
   private:
     double seuil_;
@@ -30,6 +33,7 @@ class CritereCredits : public Critere {
 
     [[nodiscard]] bool estSatisfait(const Dossier& dossier) const override;
     [[nodiscard]] std::string description() const override;
+    [[nodiscard]] std::string versTexte() const override;
 
   private:
     int minimum_;
@@ -43,6 +47,7 @@ class CritereSocial : public Critere {
 
     [[nodiscard]] bool estSatisfait(const Dossier& dossier) const override;
     [[nodiscard]] std::string description() const override;
+    [[nodiscard]] std::string versTexte() const override;
 
   private:
     Montant revenuMax_;
@@ -54,6 +59,17 @@ class CritereAdministratif : public Critere {
   public:
     [[nodiscard]] bool estSatisfait(const Dossier& dossier) const override;
     [[nodiscard]] std::string description() const override;
+    [[nodiscard]] std::string versTexte() const override;
 };
+
+/// Recrée un critère à partir de son texte : moyenne=14, credits=30, revenu=80000 ou pieces.
+/// @throws ErreurBourses si le texte n'est pas reconnu
+[[nodiscard]] std::shared_ptr<Critere> creerCritere(const std::string& texte);
+
+/// Recrée une liste de critères à partir d'un texte séparé par | (ex. moyenne=14|pieces).
+[[nodiscard]] std::vector<std::shared_ptr<Critere>> creerCriteres(const std::string& texte);
+
+/// Écrit une liste de critères en texte séparé par |.
+[[nodiscard]] std::string criteresVersTexte(const std::vector<std::shared_ptr<Critere>>& criteres);
 
 } // namespace uin::bourses

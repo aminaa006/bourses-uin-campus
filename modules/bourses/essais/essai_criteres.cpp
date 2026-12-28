@@ -50,4 +50,12 @@ int main()
     } catch (const ErreurBourses& e) {
         std::cout << "Refus correct : " << e.what() << '\n';
     }
+        const auto recrees = uin::bourses::creerCriteres("moyenne=14|credits=30|revenu=80000|pieces");
+    std::cout << "texte : " << uin::bourses::criteresVersTexte(recrees) << '\n';
+    std::cout << "nombre : " << recrees.size() << '\n';
+    try {
+        static_cast<void>(uin::bourses::creerCritere("banane"));
+    } catch (const ErreurBourses& e) {
+        std::cout << "Refus correct : " << e.what() << '\n';
+    }
 }
