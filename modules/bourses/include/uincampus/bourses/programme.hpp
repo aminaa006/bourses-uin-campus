@@ -55,6 +55,7 @@ public:
     std::vector<std::string> selectionnerDemandes(const std::string& codeProgramme);
     void ajouterEcheance(Echeance echeance);
     void ajouterDemandeRetenue(const std::string& idDemande);
+    void restaurerRetenue(const std::string& idDemande);
     std::vector<Echeance> genererEcheancier(const std::string& idDemande, int nombreMensualites);
     [[nodiscard]] Montant budgetRestant(const std::string& codeProgramme) const;
     [[nodiscard]] const std::vector<Programme>& programmes() const noexcept { return programmes_; }
@@ -72,20 +73,10 @@ private:
 
 
 // --- Conversions GestionnaireBourses <-> CSV (options 7 et 8) ---
-ProgrammeCsv vers_csv(const Programme& programme);
-DemandeCsv vers_csv(const Demande& demande);
-EcheanceCsv vers_csv(const Echeance& echeance);
 
-bool exporter_gestionnaire_csv(const GestionnaireBourses& gestionnaire,
-                               const std::string& chemin_programmes,
-                               const std::string& chemin_demandes,
-                               const std::string& chemin_echeances,
-                               std::string& message);
 
-bool importer_gestionnaire_csv(GestionnaireBourses& gestionnaire,
-                               const std::string& chemin_programmes,
-                               const std::string& chemin_demandes,
-                               const std::string& chemin_echeances,
-                               std::string& message);
+
+
+
 
 } // namespace uin::bourses
