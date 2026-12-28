@@ -16,8 +16,12 @@ class Critere {
     /// Vrai si le dossier satisfait le critère.
     [[nodiscard]] virtual bool estSatisfait(const Dossier& dossier) const = 0;
 
-    /// Texte qui décrit le critère (ex. « moyenne >= 10 »), pour les messages.
+    /// Texte qui décrit le critère (ex. moyenne >= 10), pour les messages.
     [[nodiscard]] virtual std::string description() const = 0;
+
+    /// Texte du critère pour le fichier CSV (ex. moyenne=14).
+    /// Par défaut, la description ; les critères concrets le redéfinissent.
+    [[nodiscard]] virtual std::string versTexte() const { return description(); }
 };
 
 } // namespace uin::bourses
