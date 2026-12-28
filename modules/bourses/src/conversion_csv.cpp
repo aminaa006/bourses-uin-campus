@@ -18,14 +18,7 @@ std::string joindre(const std::string& dossier, const std::string& fichier) {
     return dossier + "/" + fichier;
 }
 
-int anneeDepuisAcademique(const std::string& anneeAcad) {
-    if (anneeAcad.size() < 4) return 0;
-    return std::stoi(anneeAcad.substr(0, 4));
-}
 
-std::string academiqueDepuisAnnee(int annee) {
-    return std::to_string(annee) + "-" + std::to_string(annee + 1);
-}
 
 StatutDemande statutDepuisTexte(const std::string& txt) {
     if (txt == "Acceptée" || txt == "Acceptee") return StatutDemande::Acceptee;
@@ -49,7 +42,7 @@ bool sauvegarderGestionnaire(const GestionnaireBourses& g, const std::string& do
         row.nom = p.nom();
         row.montant_unitaire = p.montantUnitaire().valeur();
         row.budget_total = p.budgetTotal().valeur();
-        row.annee = anneeDepuisAcademique(p.anneeAcademique());
+        row.annee = p.anneeAcademique();
         row.ouvert = p.estOuvert();
         row.criteres = criteresVersTexte(p.criteres());
         programmes.push_back(std::move(row));
@@ -102,7 +95,7 @@ bool chargerGestionnaire(GestionnaireBourses& g, const std::string& dossier) {
                 row.nom,
                 Montant{row.montant_unitaire},
                 Montant{row.budget_total},
-                academiqueDepuisAnnee(row.annee)
+                row.annee
             };
             for (const auto& critere : creerCriteres(row.criteres)) {
                 p.ajouterCritere(critere);
