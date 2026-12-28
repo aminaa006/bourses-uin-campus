@@ -258,3 +258,156 @@ Montant GestionnaireBourses::budgetRestant(const std::string& codeProgramme) con
 }
 
 } // namespace uin::bourses
+
+
+namespace uin::bourses {
+
+void GestionnaireBourses::ajouterDemandeRetenue(const std::string& idDemande) {
+    if (std::find(demandesRetenues_.begin(), demandesRetenues_.end(), idDemande) == demandesRetenues_.end()) {
+        demandesRetenues_.push_back(idDemande);
+    }
+}
+
+static int annee_depuis_academique(const std::string& anneeAcad) {
+    if (anneeAcad.size() < 4) return 0;
+    return std::stoi(anneeAcad.substr(0, 4));
+}
+
+static std::string academique_depuis_annee(int annee) {
+    return std::to_string(annee) + "-" + std::to_string(annee + 1);
+}
+
+static std::string texte_depuis_statut(StatutDemande s) {
+    return std::string{libelle(s)};
+}
+
+static StatutDemande statut_depuis_texte(const std::string& txt) {
+    if (txt == "Acceptée" || txt == "Acceptee") return StatutDemande::Acceptee;
+    if (txt == "Refusée" || txt == "Refusee") return StatutDemande::Refusee;
+    return StatutDemande::EnAttente;
+}
+
+ProgrammeCsv vers_csv(const Programme& p) {
+    ProgrammeCsv row;
+    row.code = p.code();
+    row.nom = p.nom();
+    row.montant_unitaire = p.montantUnitaire().valeur();
+    row.budget_total = p.budgetTotal().valeur();
+    row.annee = annee_depuis_academique(p.anneeAcademique());
+    row.ouvert = p.estOuvert();
+    for (const auto& c : p.criteres()) {
+        if (!row.criteres.empty()) row.criteres += "|";
+        row.criteres += c->description();
+    }
+    return row;
+}
+
+DemandeCsv vers_csv(const Demande& d) {
+    DemandeCsv row;
+    row.id = d.id();
+    row.matricule = d.dossier().matricule;
+    row.code_programme = d.codeProgramme();
+    row.date = d.dateSoumission();
+    row.moyenne = d.dossier().moyenne;
+    row.credits = d.dossier().credits;
+    row.revenu_familial = d.dossier().revenuFamilial.valeur();
+    row.pieces_completes = d.dossier().piecesCompletes;
+    row.statut = texte_depuis_statut(d.statut());
+    return row;
+}
+
+EcheanceCsv vers_csv(const Echeance& e) {
+    EcheanceCsv row;
+    row.id_demande = e.idDemande();
+    row.mois = std::to_string(e.mois());
+    row.montant_prevu = e.montantPrevu().valeur();
+    row.payee = e.estPayee();
+    return row;
+}
+
+bool exporter_gestionnaire_csv(const GestionnaireBourses& g,
+                               const std::string& chemin_programmes,
+                               const std::string& chemin_demandes,
+                               const std::string& chemin_echeances,
+                               std::string& message) {
+    std::vector<ProgrammeCsv> programmesCsv;
+    for (const auto& p : g.programmes()) programmesCsv.push_back(vers_csv(p));
+
+    std::vector<DemandeCsv> demandesCsv;
+    for (const auto& d : g.demandes()) demandesCsv.push_back(vers_csv(d));
+
+    std::vector<EcheanceCsv> echeancesCsv;
+    for (const auto& e : g.echeances()) echeancesCsv.push_back(vers_csv(e));
+
+    if (!sauvegarder_programmes_csv(chemin_programmes, programmesCsv)) {
+        message = "Erreur d'ecriture du fichier programmes CSV : " + chemin_programmes;
+        return false;
+    }
+    if (!sauvegarder_demandes_csv(chemin_demandes, demandesCsv)) {
+        message = "Erreur d'ecriture du fichier demandes CSV : " + chemin_demandes;
+        return false;
+    }
+    if (!sauvegarder_echeances_csv(chemin_echeances, echeancesCsv)) {
+        message = "Erreur d'ecriture du fichier echeances CSV : " + chemin_echeances;
+        return false;
+    }
+    message = "Sauvegarde CSV reussie.";
+    return true;
+}
+
+bool importer_gestionnaire_csv(GestionnaireBourses& g,
+                               const std::string& chemin_programmes,
+                               const std::string& chemin_demandes,
+                               const std::string& chemin_echeances,
+                               std::string& message) {
+    ResultatImportCsv res = charger_tout_csv(chemin_programmes, chemin_demandes, chemin_echeances);
+    if (!res.ok) {
+        message = res.message;
+        return false;
+    }
+
+    try {
+        std::vector<Programme> progs;
+        for (const auto& row : res.programmes) {
+            Programme p{row.code, row.nom, Montant{row.montant_unitaire},
+                        Montant{row.budget_total}, academique_depuis_annee(row.annee)};
+            if (row.ouvert) p.ouvrir();
+            progs.push_back(std::move(p));
+        }
+
+        std::vector<Demande> dems;
+        for (const auto& row : res.demandes) {
+            Dossier dossier{row.matricule, row.moyenne, row.credits,
+                            Montant{row.revenu_familial}, row.pieces_completes};
+            Demande d{row.id, dossier, row.code_programme, row.date};
+            StatutDemande st = statut_depuis_texte(row.statut);
+            if (st != StatutDemande::EnAttente) d.changerStatut(st);
+            dems.push_back(std::move(d));
+        }
+
+        std::vector<Echeance> echs;
+        for (const auto& row : res.echeances) {
+            int moisInt = std::stoi(row.mois);
+            Echeance e{row.id_demande, moisInt, Montant{row.montant_prevu}};
+            if (row.payee) e.marquerPayee();
+            echs.push_back(std::move(e));
+        }
+
+        for (auto& p : progs) g.ajouterProgramme(std::move(p));
+        for (auto& d : dems) {
+            bool acceptee = (d.statut() == StatutDemande::Acceptee);
+            std::string id = d.id();
+            g.ajouterDemande(std::move(d));
+            if (acceptee) g.ajouterDemandeRetenue(id);
+        }
+        for (auto& e : echs) g.ajouterEcheance(std::move(e));
+
+        message = "Import CSV reussi.";
+        return true;
+    } catch (const std::exception& ex) {
+        message = std::string("Import CSV refuse : ") + ex.what();
+        return false;
+    }
+}
+
+} // namespace uin::bourses
