@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include <filesystem>
+#include "uincampus/bourses/csv_bourses.hpp"
 #include "uincampus/bourses/criteres.hpp"
 #include "uincampus/bourses/menu_bourses.hpp"
 #include "uincampus/bourses/programme.hpp"
@@ -118,6 +120,60 @@ int main() {
                       << " | " << libelle(d.statut()) << "\n";
         }
         return true;
+    };
+
+    actions.sauvegarder_csv = [&]() {
+        namespace fs = std::filesystem;
+        const fs::path dir{"donnees"};
+        std::error_code ec;
+        fs::create_directories(dir, ec);
+
+        std::vector<ProgrammeCsv> progs;
+        for (const auto& p : gestionnaire.programmes()) {
+            ProgrammeCsv row;
+            row.code = p.code();
+            row.nom = p.nom();
+            row.montant_unitaire = p.montantUnitaire().valeur();
+            row.budget_total = p.budgetTotal().valeur();
+            row.annee = p.anneeAcademique();
+            row.ouvert = p.estOuvert();
+            row.criteres = "";
+            progs.push_back(row);
+        }
+
+        std::vector<DemandeCsv> dems;
+        for (const auto& d : gestionnaire.demandes()) {
+            DemandeCsv row;
+            row.id = d.id();
+            row.matricule = d.dossier().matricule;
+            row.code_programme = d.codeProgramme();
+            row.date = d.dateSoumission();
+            row.moyenne = d.dossier().moyenne;
+            row.credits = d.dossier().credits;
+            row.revenu_familial = d.dossier().revenuFamilial.valeur();
+            row.pieces_completes = d.dossier().piecesCompletes;
+            row.statut = libelle(d.statut());
+            dems.push_back(row);
+        }
+
+        std::vector<EcheanceCsv> echs;
+
+        const bool ok =
+            sauvegarder_programmes_csv((dir / "programmes.csv").string(), progs) &&
+            sauvegarder_demandes_csv((dir / "demandes.csv").string(), dems) &&
+            sauvegarder_echeances_csv((dir / "echeances.csv").string(), echs);
+
+        std::cout << (ok ? "Sauvegarde reussie.\n" : "Echec de la sauvegarde.\n");
+        return ok;
+    };
+
+    actions.charger_csv = [&]() {
+        const auto res = charger_tout_csv(
+            "donnees/programmes.csv",
+            "donnees/demandes.csv",
+            "donnees/echeances.csv");
+        std::cout << res.message << "\n";
+        return res.ok;
     };
 
     return static_cast<int>(executer_menu_bourses(std::cin, std::cout, actions));
